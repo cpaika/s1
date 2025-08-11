@@ -1,0 +1,24 @@
+[package]
+name = "common"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+uuid = { workspace = true }
+s3s = { workspace = true }
+sha2 = { workspace = true }
+md5 = { workspace = true }
+tracing = { workspace = true }
+reed-solomon-erasure = { workspace = true }
+time = { version = "0.3", features = ["parsing", "formatting", "std"] }
+reqwest = { workspace = true }
+redb = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }
+rand = { workspace = true }
+tempfile = { workspace = true }
+chrono = { workspace = true }

@@ -1,0 +1,12 @@
+target/
+.git/
+.gitignore
+*.md
+.DS_Store
+Dockerfile*
+.dockerignore
+scripts/
+deploy/
+k3d-config.yaml
+e2e-tests/
+tests/

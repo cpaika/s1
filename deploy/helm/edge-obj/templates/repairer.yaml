@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "edge-obj.fullname" . }}-repairer
+  labels:
+    {{- include "edge-obj.labels" . | nindent 4 }}
+    app.kubernetes.io/component: repairer
+spec:
+  replicas: {{ .Values.repairer.replicas }}
+  selector:
+    matchLabels:
+      {{- include "edge-obj.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: repairer
+  template:
+    metadata:
+      labels:
+        {{- include "edge-obj.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: repairer
+    spec:
+      containers:
+      - name: repairer
+        image: {{ include "edge-obj.image" .Values.repairer.image }}
+        imagePullPolicy: {{ include "edge-obj.imagePullPolicy" . }}
+        env:
+        - name: RUST_LOG
+          value: "repairer=debug,common=info"
+        - name: COORDINATOR_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: {{ include "edge-obj.fullname" . }}-config
+              key: coordinator-endpoint
+        command:
+        - /usr/local/bin/repairer
+        args:
+        - "--coordinator-endpoint=$(COORDINATOR_ENDPOINT)"
+        - "--check-interval-secs={{ .Values.repairer.checkInterval }}"
+        - "--repair-timeout-secs={{ .Values.repairer.repairTimeout }}"
+        resources:
+          {{- toYaml .Values.repairer.resources | nindent 10 }}

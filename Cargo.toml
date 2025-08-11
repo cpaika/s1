@@ -1,0 +1,61 @@
+[workspace]
+members = [
+    "crates/common",
+    "crates/coordinator", 
+    "crates/storage-node",
+    "crates/gateway",
+    "crates/repairer",
+    "e2e-tests",
+    # "crates/eval", # Disabled due to arrow dependency conflicts
+]
+resolver = "2"
+
+[workspace.dependencies]
+# HTTP and API
+axum = "0.7"
+hyper = "1.0"
+tower = "0.4"
+s3s = "0.10"
+s3s-fs = "0.10"
+
+# Erasure coding
+reed-solomon-erasure = "6.0"
+
+# Hashing
+sha2 = "0.10"
+md5 = "0.7"
+
+# Storage
+redb = "1.5"
+
+# Serialization and utilities
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "1.0"
+uuid = { version = "1.0", features = ["v4", "serde"] }
+
+# Async runtime
+tokio = { version = "1.0", features = ["full"] }
+tokio-util = { version = "0.7", features = ["io"] }
+futures = "0.3"
+
+# Logging and metrics
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+prometheus = "0.13"
+
+# HTTP client
+reqwest = { version = "0.12", features = ["json", "stream"] }
+
+# Testing and development
+rand = "0.8"
+tempfile = "3.0"
+
+# Configuration
+clap = { version = "4.0", features = ["derive", "env"] }
+
+# Time handling
+chrono = { version = "0.4", features = ["serde"] }
+
+# HTTP middleware
+tower-http = { version = "0.5", features = ["trace"] }

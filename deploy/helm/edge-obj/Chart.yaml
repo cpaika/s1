@@ -1,0 +1,17 @@
+apiVersion: v2
+name: edge-obj
+description: A production-ready S3-compatible object store with erasure coding for edge clusters
+version: 0.1.0
+appVersion: "0.1.0"
+type: application
+
+keywords:
+- storage
+- s3
+- erasure-coding
+- edge
+- kubernetes
+
+maintainers:
+- name: Edge Object Storage Team
+  email: edge-obj@example.com

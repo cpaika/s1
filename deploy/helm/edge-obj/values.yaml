@@ -1,0 +1,154 @@
+# Default values for edge-obj
+global:
+  namespace: edge-obj
+  imageRegistry: ""
+  imagePullPolicy: IfNotPresent
+  
+# Storage configuration
+storage:
+  k: 2  # Data shards
+  m: 1  # Parity shards
+  nodeCount: 3  # Number of storage nodes (should match k+m or more)
+  
+# Coordinator configuration
+coordinator:
+  image:
+    repository: edge-obj-coordinator
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  replicas: 1
+  
+  service:
+    type: ClusterIP
+    port: 8081
+  
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  
+  persistence:
+    enabled: true
+    storageClass: ""
+    size: 1Gi
+    accessMode: ReadWriteOnce
+
+# Storage Node configuration  
+storageNode:
+  image:
+    repository: edge-obj-storage-node
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  # DaemonSet ensures one pod per node
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "200m"
+    limits:
+      memory: "1Gi"
+      cpu: "1000m"
+  
+  persistence:
+    enabled: true
+    storageClass: ""
+    size: 10Gi
+    accessMode: ReadWriteOnce
+    hostPath:
+      enabled: true
+      path: /var/lib/edge-obj
+  
+  service:
+    type: ClusterIP
+    port: 8080
+
+# Gateway configuration
+gateway:
+  image:
+    repository: edge-obj-gateway
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  replicas: 2
+  
+  service:
+    type: NodePort
+    port: 8082
+    nodePort: 30082
+  
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "200m"
+    limits:
+      memory: "1Gi"
+      cpu: "1000m"
+  
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    host: edge-obj.local
+    tls: []
+
+# Repairer configuration
+repairer:
+  image:
+    repository: edge-obj-repairer
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  replicas: 1
+  
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  
+  checkInterval: 300  # 5 minutes
+  repairTimeout: 600  # 10 minutes
+
+# Evaluation Job configuration
+eval:
+  enabled: false  # Only enable for testing
+  image:
+    repository: edge-obj/eval
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  config:
+    baseUrl: "http://gateway:8082"
+    bucket: "test-bucket"
+    prefix: "test/"
+    concurrency: 10
+    durationSecs: 600  # 10 minutes
+    chaosIntervalSecs: 120  # 2 minutes
+    objSizeBytes: 1048576  # 1MB
+    parquetRows: 10000
+  
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "500m"
+    limits:
+      memory: "2Gi"
+      cpu: "2000m"
+  
+  # RBAC for chaos testing (pod deletion)
+  rbac:
+    create: true
+
+# ServiceMonitor for Prometheus (if prometheus-operator is installed)
+monitoring:
+  serviceMonitor:
+    enabled: false
+    namespace: ""
+    labels: {}
+    interval: 30s

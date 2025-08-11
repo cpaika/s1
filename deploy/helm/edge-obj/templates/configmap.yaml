@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "edge-obj.fullname" . }}-config
+  labels:
+    {{- include "edge-obj.labels" . | nindent 4 }}
+data:
+  storage-k: {{ .Values.storage.k | quote }}
+  storage-m: {{ .Values.storage.m | quote }}
+  storage-node-count: {{ .Values.storage.nodeCount | quote }}
+  coordinator-endpoint: "http://{{ include "edge-obj.fullname" . }}-coordinator:8081"
+  storage-nodes: "{{- range $i := until (int .Values.storage.nodeCount) }}http://{{ include "edge-obj.fullname" $ }}-storage-{{ $i }}.{{ include "edge-obj.fullname" $ }}-storage.{{ $.Values.global.namespace }}.svc.cluster.local:8080{{- if lt $i (sub (int $.Values.storage.nodeCount) 1) }},{{ end }}{{- end }}"
